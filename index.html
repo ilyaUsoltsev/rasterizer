@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Computer Graphics 2 — Lines</title>
+    <style>
+      body {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        background: #f4f4f5;
+        color: #18181b;
+        font-family: system-ui, sans-serif;
+      }
+
+      canvas {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        border: 1px solid #d4d4d8;
+        background: white;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Line rasterization</h1>
+      <canvas id="canvas" width="600" height="600" role="img"
+        aria-label="Horizontal, vertical, shallow, and steep lines intersect near the center.">
+        Your browser does not support the HTML canvas.
+      </canvas>
+      <p><a href="https://gabrielgambetta.com/computer-graphics-from-scratch/06-lines.html">Lines — Computer Graphics from Scratch</a></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
