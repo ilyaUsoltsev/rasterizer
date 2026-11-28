@@ -19,32 +19,60 @@ export function drawFilledTriangle(
   c: Point,
   putPixel: PutPixel,
 ): void {
-  const [bottom, middle, top] = [a, b, c].sort((p, q) => p.y - q.y);
+  drawShadedTriangle(
+    { ...a, intensity: 1 },
+    { ...b, intensity: 1 },
+    { ...c, intensity: 1 },
+    (x, y) => putPixel(x, y),
+  );
+}
+
+type ShadedVertex = Point & { intensity: number };
+type EdgeSample = Pick<ShadedVertex, "x" | "intensity">;
+
+function sampleEdge(start: ShadedVertex, end: ShadedVertex): EdgeSample[] {
+  const xs = interpolate(start.y, start.x, end.y, end.x);
+  const intensities = interpolate(start.y, start.intensity, end.y, end.intensity);
+  return xs.map((x, index) => ({ x, intensity: intensities[index] }));
+}
+
+export function drawShadedTriangle(
+  a: ShadedVertex,
+  b: ShadedVertex,
+  c: ShadedVertex,
+  putPixel: (x: number, y: number, intensity: number) => void,
+): void {
+  const [bottom, middle, top] = [a, b, c].sort((p, q) => p.y - q.y || p.x - q.x);
+
+  function drawScanline(y: number, left: EdgeSample, right: EdgeSample): void {
+    if (left.x > right.x) [left, right] = [right, left];
+
+    const firstX = Math.round(left.x);
+    const lastX = Math.round(right.x);
+    const intensities = interpolate(firstX, left.intensity, lastX, right.intensity);
+
+    for (let x = firstX; x <= lastX; x++) {
+      putPixel(x, y, intensities[x - firstX]);
+    }
+  }
 
   if (bottom.y === top.y) {
-    const left = Math.min(a.x, b.x, c.x);
-    const right = Math.max(a.x, b.x, c.x);
-    drawLine({ x: left, y: bottom.y }, { x: right, y: bottom.y }, putPixel);
+    drawScanline(bottom.y, bottom, top);
     return;
   }
 
-  // Sample each edge at every integer y it crosses.
-  const longEdge = interpolate(bottom.y, bottom.x, top.y, top.x);
-  const lowerEdge = interpolate(bottom.y, bottom.x, middle.y, middle.x);
-  const upperEdge = interpolate(middle.y, middle.x, top.y, top.x);
+  // First interpolate x and intensity along each edge, one sample per row.
+  const longEdge = sampleEdge(bottom, top);
+  const lowerEdge = sampleEdge(bottom, middle);
+  const upperEdge = sampleEdge(middle, top);
 
-  // Keep one sample at middle.y. For a flat top, keep the middle vertex
-  // so the last scanline spans both endpoints of the horizontal edge.
+  // Keep the middle vertex at a flat top so its intensity reaches the last row.
   const shortEdges =
     middle.y === top.y ? lowerEdge : lowerEdge.slice(0, -1).concat(upperEdge);
 
+  // Then interpolate intensity between the two edge samples on each row.
   for (let y = bottom.y; y <= top.y; y++) {
     const index = y - bottom.y;
-    const left = Math.round(Math.min(longEdge[index], shortEdges[index]));
-    const right = Math.round(Math.max(longEdge[index], shortEdges[index]));
-
-    for (let x = left; x <= right; x++) {
-      putPixel(x, y);
-    }
+    drawScanline(y, longEdge[index], shortEdges[index]);
   }
 }

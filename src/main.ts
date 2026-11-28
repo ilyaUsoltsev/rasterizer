@@ -1,4 +1,4 @@
-import { drawFilledTriangle, drawWireframeTriangle } from "./triangles";
+import { drawShadedTriangle } from "./triangles";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#canvas");
 const context = canvas?.getContext("2d");
@@ -21,11 +21,13 @@ function putPixel(x: number, y: number, color: Color): void {
   frame.data.set(color, offset);
 }
 
-const a = { x: -200, y: -250 };
-const b = { x: 200, y: 50 };
-const c = { x: 20, y: 250 };
+const a = { x: -200, y: -250, intensity: 0.15 };
+const b = { x: 200, y: 50, intensity: 0.55 };
+const c = { x: 20, y: 250, intensity: 1 };
+const [red, green, blue]: Color = [74, 222, 128];
 
-drawFilledTriangle(a, b, c, (x, y) => putPixel(x, y, [74, 222, 128]));
-drawWireframeTriangle(a, b, c, (x, y) => putPixel(x, y, [24, 24, 27]));
+drawShadedTriangle(a, b, c, (x, y, intensity) => {
+  putPixel(x, y, [red * intensity, green * intensity, blue * intensity]);
+});
 
 context.putImageData(frame, 0, 0);
