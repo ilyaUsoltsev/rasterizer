@@ -1,4 +1,4 @@
-import { drawLine, type Point } from "./lines";
+import { drawFilledTriangle, drawWireframeTriangle } from "./triangles";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#canvas");
 const context = canvas?.getContext("2d");
@@ -14,22 +14,18 @@ function putPixel(x: number, y: number, color: Color): void {
   // Use centered coordinates with positive y pointing up.
   const column = Math.floor(frame.width / 2) + x;
   const row = Math.floor((frame.height - 1) / 2) - y;
-  if (column < 0 || column >= frame.width || row < 0 || row >= frame.height) return;
+  if (column < 0 || column >= frame.width || row < 0 || row >= frame.height)
+    return;
 
   const offset = (row * frame.width + column) * 4;
   frame.data.set(color, offset);
 }
 
-const segments: { start: Point; end: Point; color: Color }[] = [
-  { start: { x: -240, y: 0 }, end: { x: 240, y: 0 }, color: [110, 118, 129] },
-  { start: { x: 0, y: -240 }, end: { x: 0, y: 240 }, color: [110, 118, 129] },
-  { start: { x: -200, y: -100 }, end: { x: 240, y: 120 }, color: [37, 99, 235] },
-  { start: { x: -50, y: -200 }, end: { x: 60, y: 240 }, color: [190, 24, 93] },
-  { start: { x: 220, y: -100 }, end: { x: -220, y: 100 }, color: [4, 120, 87] },
-];
+const a = { x: -200, y: -250 };
+const b = { x: 200, y: 50 };
+const c = { x: 20, y: 250 };
 
-for (const { start, end, color } of segments) {
-  drawLine(start, end, (x, y) => putPixel(x, y, color));
-}
+drawFilledTriangle(a, b, c, (x, y) => putPixel(x, y, [74, 222, 128]));
+drawWireframeTriangle(a, b, c, (x, y) => putPixel(x, y, [24, 24, 27]));
 
 context.putImageData(frame, 0, 0);
